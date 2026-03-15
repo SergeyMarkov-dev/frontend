@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Записная книжка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./cover.css">
+</head>
+
+<body>
+  <!-- Notebook Cover (User Selection Page) -->
+  <div id="notebook-cover" class="notebook-cover">
+    <div class="cover-content">
+      <h1 class="cover-title">Моя записная книжка</h1>
+      <p class="cover-subtitle">Выберите профиль</p>
+      <div class="server-status-container">
+        <span id="server-status-dot" class="status-dot"></span>
+        <span id="server-status-text">Проверка статуса сервера...</span>
+      </div>
+
+      <div id="user-selection-grid" class="user-selection-grid">
+        <!-- Users will be loaded here dynamically -->
+        <div class="skeleton-user"></div>
+        <div class="skeleton-user"></div>
+      </div>
+
+      <!-- New User Form -->
+      <div class="new-user-section">
+        <button id="btn-show-new-user" class="secondary-btn btn-small">Создать профиль</button>
+        <form id="new-user-form" class="new-user-form hidden">
+          <input type="text" id="new-username" placeholder="Имя" required>
+          <input type="email" id="new-email" placeholder="Email" required>
+          <button type="submit" class="primary-btn btn-small">Сохранить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="hidden">
+    <header class="topbar">
+      <h1>Моя записная книжка</h1>
+      <div class="search-container">
+        <select id="search-type" class="search-type">
+          <option value="title">По заголовку</option>
+          <option value="content">По содержанию</option>
+          <option value="full">Полный поиск</option>
+        </select>
+        <input type="text" id="search-input" placeholder="Поиск..." />
+      </div>
+      <div class="header-actions-right" style="display: flex; gap: 10px;">
+        <button id="btn-switch-user" class="secondary-btn">Сменить профиль</button>
+        <button id="btn-new-note" class="primary-btn">+ Новая запись</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" id="sidebar">
+        <h3>Теги</h3>
+        <ul id="tag-list" class="tag-list">
+          <!-- Tags will be dynamically loaded here -->
+          <li class="active">Последние 25 записей</li>
+        </ul>
+      </aside>
+
+      <main class="content">
+        <div id="notes-grid" class="notes-grid">
+          <!-- Notes will be loaded here -->
+          <div class="skeleton-note"></div>
+          <div class="skeleton-note"></div>
+          <div class="skeleton-note"></div>
+        </div>
+        <div id="pagination-controls" class="pagination-controls hidden">
+          <button id="btn-prev-page" class="secondary-btn" disabled>&larr; Назад</button>
+          <span id="page-info">Страница 1 из 1</span>
+          <button id="btn-next-page" class="secondary-btn" disabled>Вперёд &rarr;</button>
+        </div>
+      </main>
+      <aside id="right-column" class="right-column hidden">
+        <h3>Напоминания</h3>
+        <div id="reminders-list" class="reminders-list">
+          <!-- Timed reminders will be loaded here -->
+        </div>
+      </aside>
+    </div>
+
+    <div id="marquee-container" class="marquee-container hidden">
+      <div class="marquee-content" id="marquee-content"></div>
+    </div>
+
+    <!-- Modal for New / Edit Note -->
+    <div id="note-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <header class="modal-header">
+          <h2 id="modal-title">Создать запись</h2>
+          <div class="header-actions">
+            <button id="btn-edit-note" class="secondary-btn hidden">Редактировать</button>
+            <button id="btn-close-modal" class="icon-btn">&times;</button>
+          </div>
+        </header>
+
+        <!-- Read Mode View -->
+        <div id="note-view" class="note-view hidden">
+          <h2 id="view-title" class="view-title"></h2>
+          <div class="view-meta">
+            <span id="view-author" class="view-author"></span>
+            <span id="view-date" class="date"></span>
+          </div>
+          <div id="view-tags" class="note-tags"></div>
+          <div id="view-reminders" class="note-reminders"></div>
+          <div id="view-content" class="body"></div>
+          <div id="view-attachments" class="attachments-list"></div>
+        </div>
+
+        <form id="note-form">
+          <input type="hidden" id="note-id" />
+          <div class="form-group row">
+            <div class="flex-1">
+              <label for="note-title">Заголовок</label>
+              <input type="text" id="note-title" placeholder="О чём запись?" required />
+            </div>
+            <div class="flex-1">
+              <label for="note-user">Автор</label>
+              <select id="note-user" class="styled-select">
+                <option value="">Гость (без пользователя)</option>
+                <!-- Users will be populated here -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note-content">Содержание</label>
+            <textarea id="note-content"
+              placeholder="Напишите заметку здесь... Укажите даты, например 'Завтра', для напоминаний!" rows="5"
+              required></textarea>
+          </div>
+
+          <div class="form-group row">
+            <div class="flex-1">
+              <label for="note-tags">Теги (через пробел)</label>
+              <input type="text" id="note-tags" placeholder="работа идеи личное" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="note-file">Вложение</label>
+            <div class="file-upload-wrapper">
+              <input type="file" id="note-file" multiple />
+              <span id="file-status" class="file-status">Файлы не выбраны</span>
+            </div>
+            <div id="new-files-list" class="new-files-list"></div>
+            <div id="edit-files-list" class="edit-files-list"></div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-cancel" class="secondary-btn">Отмена</button>
+            <button type="submit" class="primary-btn">Сохранить</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="./main.js"></script>
+</body>
+
+</html>
